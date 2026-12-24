@@ -12,16 +12,10 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 
 ## Known limitations
 
-- A root document that starts with a word and a colon, such as `https://example.com`, is read as an object without
-  braces, as the reference implementation reads it. The reference falls back to one quoteless string when the rest of
-  such a line cannot be an object (`a: "b" c`); that needs unbounded backtracking, so it is a parse error here.
-- A member with no value at the end of a file without braces (`key:`, or a bare URL, where `//` starts a comment) is a
-  parse error. The reference implementation reads it as an empty string, but rejects the same member inside braces.
-- At the start of a document, `true`, `false`, `null` or a number with a comment attached is read as that value and a
-  comment, even if a space and a colon follow later on the line (`1//2 : x`).
-- An unterminated block comment is a parse error. The reference JavaScript implementation silently accepts it.
-- A multiline string ends at the first `'''`, so its text cannot end with a single quote, and a fourth quote starts the
-  next token. This is how the language is defined, not a shortcoming of this grammar.
+- An unterminated block comment is a parse error. It is not valid Hjson, although the reference JavaScript
+  implementation silently accepts it.
+
+A multiline string ends at the first `'''`, as the language defines it, so its text cannot end with a single quote.
 
 ## Use
 

@@ -442,3 +442,233 @@ Multiline string followed by a fourth quote
 ['''a'''']
 
 ---
+
+======================
+Root line with text after a quoted value
+======================
+
+a: "b" c
+
+---
+
+(document (string (quoteless_string)))
+
+======================
+Root line with text after a container
+======================
+
+see: {x: [1, "]"]} now # really
+
+---
+
+(document (string (quoteless_string)))
+
+======================
+Root line with an unclosed container
+======================
+
+# c
+note: {x
+// d
+
+---
+
+(document (comment) (string (quoteless_string)) (comment))
+
+======================
+Root line with a second word after a comma
+======================
+
+a: 1, b
+
+---
+
+(document (string (quoteless_string)))
+
+======================
+Root object with containers on one line
+======================
+
+a: {b: [1, 'x', {}], "c": 2}
+
+
+---
+
+(document (object (pair (unquoted_key) (object (pair (unquoted_key) (array (number) (string (quoted_string)) (object))) (pair (string (quoted_string)) (number))))))
+
+======================
+Root object with a bad value and another line
+:error
+======================
+
+a: "b" c
+d: 1
+
+---
+
+======================
+Member without a value at the end
+======================
+
+x: 1
+key:
+
+---
+
+(document (object (pair (unquoted_key) (number)) (pair (unquoted_key) (string (quoteless_string)))))
+
+======================
+Member with only a comment after its colon
+======================
+
+key: # none
+
+
+---
+
+(document (object (pair (unquoted_key) (comment) (string (quoteless_string)))))
+
+======================
+Bare URL at the root
+======================
+
+https://example.com
+
+---
+
+(document (object (pair (unquoted_key) (comment) (string (quoteless_string)))))
+
+======================
+Member without a value inside braces
+:error
+======================
+
+{key:}
+
+---
+
+======================
+Root key that looks like a number with a comment, then a space
+======================
+
+1//2 : x
+
+---
+
+(document (object (pair (unquoted_key) (string (quoteless_string)))))
+
+======================
+Root key that looks like a literal with a comment, then a space
+======================
+
+true#x : 1
+
+---
+
+(document (object (pair (unquoted_key) (number))))
+
+======================
+Root literal with a comment when the line is not an object
+======================
+
+true#x : {
+
+---
+
+(document (true) (comment))
+
+======================
+Root line with a quoteless value that takes the closing brace
+======================
+
+a: {c: d}
+
+---
+
+(document (string (quoteless_string)))
+
+======================
+Root line with an unclosed multiline string and a comment
+======================
+
+a: [''']
+# c
+
+---
+
+(document (string (quoteless_string)) (comment))
+
+======================
+Carriage returns end lines
+======================
+
+[atruenull]
+
+---
+
+(document (array (string (quoteless_string)) (true) (null)))
+
+======================
+Carriage return inside a quoted string
+:error
+======================
+
+["ab"]
+
+---
+
+======================
+Root member followed by an unclosed comment
+:error
+======================
+
+a: "x" /*
+
+---
+
+======================
+Unclosed multiline string before a quote
+:error
+======================
+
+['''1a']
+
+---
+
+======================
+Unclosed multiline string of four quotes
+:error
+======================
+
+['''']
+
+---
+
+======================
+Root member followed by an unclosed comment after a literal
+:error
+======================
+
+a:true/*
+
+---
+
+======================
+Comment that would carry a quoted string over a line break
+:error
+======================
+
+["a
+/*c*/"]
+
+---
+
+======================
+Multiline string that is not closed after a key
+:error
+======================
+
+x: 1
+a: '''
+
+---

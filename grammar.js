@@ -8,22 +8,44 @@ module.exports = grammar({
   name: "hjson",
 
   // In the order of the scanner's TokenType.
-  externals: ($) => [$.unquoted_key, $.number, $.true, $.false, $.null, $.quoteless_string, $._error_sentinel],
+  externals: ($) => [
+    $.unquoted_key,
+    $.number,
+    $.true,
+    $.false,
+    $.null,
+    $.quoteless_string,
+    // Empty tokens that classify a document starting with a bare word.
+    $._root_value,
+    $._root_key,
+    // The missing value of the last member of an object without braces.
+    $._empty_value,
+    $._error_sentinel,
+  ],
 
   extras: ($) => [/\s/, $.comment],
 
   rules: {
     // The braces of the root object may be left out.
-    document: ($) => optional(choice($._value, alias($._braceless_object, $.object))),
+    document: ($) =>
+      optional(
+        choice(
+          seq(optional($._root_value), $._value),
+          seq(optional($._root_key), alias($._braceless_object, $.object)),
+        ),
+      ),
 
     _value: ($) => choice($.object, $.array, $.number, $.string, $.true, $.false, $.null),
 
     object: ($) => seq("{", repeat(seq($.pair, optional(","))), "}"),
 
-    _braceless_object: ($) => repeat1(seq($.pair, optional(","))),
+    _braceless_object: ($) => repeat1(seq(alias($._braceless_pair, $.pair), optional(","))),
 
-    pair: ($) =>
-      seq(field("key", choice(alias($._quoted_key, $.string), $.unquoted_key)), ":", field("value", $._value)),
+    _braceless_pair: ($) => member($, choice($._value, alias($._empty_string, $.string))),
+
+    _empty_string: ($) => alias($._empty_value, $.quoteless_string),
+
+    pair: ($) => member($, $._value),
 
     _quoted_key: ($) => $.quoted_string,
 
@@ -31,7 +53,7 @@ module.exports = grammar({
 
     string: ($) => choice($.quoted_string, $.multiline_string, $.quoteless_string),
 
-    quoted_string: ($) => choice(quoted($, '"', /[^\\"\n]+/), quoted($, "'", /[^\\'\n]+/)),
+    quoted_string: ($) => choice(quoted($, '"', /[^\\"\r\n]+/), quoted($, "'", /[^\\'\r\n]+/)),
 
     // Ends at the first run of three single quotes; everything before it is literal.
     multiline_string: (_) => token(seq("'''", repeat(choice(/[^']/, /'[^']/, /''[^']/)), "'''")),
@@ -50,6 +72,16 @@ module.exports = grammar({
       ),
   },
 });
+
+/**
+ * A key, a colon and a value.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} value
+ */
+function member($, value) {
+  return seq(field("key", choice(alias($._quoted_key, $.string), $.unquoted_key)), ":", field("value", value));
+}
 
 /**
  * A string between two quotes of the same kind. Content outranks comments so
