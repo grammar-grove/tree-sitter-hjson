@@ -348,8 +348,17 @@
             "value": "\\"
           },
           {
-            "type": "PATTERN",
-            "value": "[\"'\\\\/bfnrtu]"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[\"'\\\\/bfnrt]"
+              },
+              {
+                "type": "PATTERN",
+                "value": "u[0-9a-fA-F]{4}"
+              }
+            ]
           }
         ]
       }

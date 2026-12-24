@@ -36,7 +36,7 @@ module.exports = grammar({
     // Ends at the first run of three single quotes; everything before it is literal.
     multiline_string: (_) => token(seq("'''", repeat(choice(/[^']/, /'[^']/, /''[^']/)), "'''")),
 
-    escape_sequence: (_) => token.immediate(seq("\\", /["'\\/bfnrtu]/)),
+    escape_sequence: (_) => token.immediate(seq("\\", choice(/["'\\/bfnrt]/, /u[0-9a-fA-F]{4}/))),
 
     comment: (_) =>
       token(

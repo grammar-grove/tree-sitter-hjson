@@ -349,3 +349,96 @@ Line break inside a quoted string
 ---
 
 
+
+======================
+Unquoted key and colon on separate lines
+======================
+
+{
+  a
+
+  : 1
+}
+
+---
+
+(document (object (pair (unquoted_key) (number))))
+
+======================
+Comment between a quoted key and its colon
+======================
+
+{"a" /* c */ : 1, "b" # d
+: 2}
+
+---
+
+(document (object (pair (string (quoted_string)) (comment) (number)) (pair (string (quoted_string)) (comment) (number))))
+
+======================
+Comment between an unquoted key and its colon
+:error
+======================
+
+{a /* c */ : 1}
+
+---
+
+======================
+Comment on the line between an unquoted key and its colon
+:error
+======================
+
+x: 1
+key # c
+: 2
+
+---
+
+======================
+Comment markers attached to an unquoted key
+======================
+
+{a/*c*/: 1, b#: 2}
+
+---
+
+(document (object (pair (unquoted_key) (number)) (pair (unquoted_key) (number))))
+
+======================
+Short unicode escape
+:error
+======================
+
+["\u12"]
+
+---
+
+======================
+Multiline string followed by a quoted string
+======================
+
+['''a''''']
+
+---
+
+(document (array (string (multiline_string)) (string (quoted_string))))
+
+======================
+Multiline string starting with a quote
+======================
+
+[''''a''']
+
+---
+
+(document (array (string (multiline_string))))
+
+======================
+Multiline string followed by a fourth quote
+:error
+======================
+
+['''a'''']
+
+---

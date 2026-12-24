@@ -92,6 +92,18 @@ static enum TokenType classify(const Word *word) {
     return QUOTELESS_STRING;
 }
 
+// Whether a comment comes next, which may not separate an unquoted key from
+// its colon.
+static bool comment_follows(TSLexer *lexer) {
+    while (!lexer->eof(lexer) && is_space(lexer->lookahead)) {
+        lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == '#') return true;
+    if (lexer->lookahead != '/') return false;
+    lexer->advance(lexer, false);
+    return lexer->lookahead == '/' || lexer->lookahead == '*';
+}
+
 static bool emit(TSLexer *lexer, const bool *valid_symbols, enum TokenType type) {
     lexer->result_symbol = type;
     return valid_symbols[type];
@@ -155,7 +167,7 @@ bool tree_sitter_hjson_external_scanner_scan(void *payload, TSLexer *lexer, cons
             lexer->mark_end(lexer);
             return emit(lexer, valid_symbols, UNQUOTED_KEY);
         }
-        if (!value) return emit(lexer, valid_symbols, UNQUOTED_KEY);
+        if (!value) return !comment_follows(lexer) && emit(lexer, valid_symbols, UNQUOTED_KEY);
         bool line_ended = false;
         while (!lexer->eof(lexer) && is_space(lexer->lookahead)) {
             line_ended = line_ended || lexer->lookahead == '\n';
