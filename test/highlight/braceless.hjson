@@ -1,0 +1,9 @@
+# name the service
+# <- comment
+name: grove
+# <- keyword
+#     ^ string
+port: 8080
+#     ^ number
+debug: false
+#      ^ constant.builtin

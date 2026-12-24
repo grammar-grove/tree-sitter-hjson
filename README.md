@@ -12,7 +12,8 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 
 ## Limits
 
-Quoteless strings and unquoted object keys are not parsed yet.
+A document that is a single quoteless string starting with a word and a colon, such as a bare URL, is read as an object
+without braces.
 
 ## Use
 

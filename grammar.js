@@ -4,25 +4,32 @@
  * @see {@link https://hjson.github.io/syntax.html|Hjson syntax}
  */
 
-const decimalDigits = /\d+/;
-
 module.exports = grammar({
   name: "hjson",
+
+  // In the order of the scanner's TokenType.
+  externals: ($) => [$.unquoted_key, $.number, $.true, $.false, $.null, $.quoteless_string, $._error_sentinel],
 
   extras: ($) => [/\s/, $.comment],
 
   rules: {
-    document: ($) => optional($._value),
+    // The braces of the root object may be left out.
+    document: ($) => optional(choice($._value, alias($._braceless_object, $.object))),
 
     _value: ($) => choice($.object, $.array, $.number, $.string, $.true, $.false, $.null),
 
-    object: ($) => seq("{", separated($.pair), "}"),
+    object: ($) => seq("{", repeat(seq($.pair, optional(","))), "}"),
 
-    pair: ($) => seq(field("key", choice($.string, $.number)), ":", field("value", $._value)),
+    _braceless_object: ($) => repeat1(seq($.pair, optional(","))),
 
-    array: ($) => seq("[", separated($._value), "]"),
+    pair: ($) =>
+      seq(field("key", choice(alias($._quoted_key, $.string), $.unquoted_key)), ":", field("value", $._value)),
 
-    string: ($) => choice($.quoted_string, $.multiline_string),
+    _quoted_key: ($) => $.quoted_string,
+
+    array: ($) => seq("[", repeat(seq($._value, optional(","))), "]"),
+
+    string: ($) => choice($.quoted_string, $.multiline_string, $.quoteless_string),
 
     quoted_string: ($) => choice(quoted($, '"', /[^\\"\n]+/), quoted($, "'", /[^\\'\n]+/)),
 
@@ -30,29 +37,6 @@ module.exports = grammar({
     multiline_string: (_) => token(seq("'''", repeat(choice(/[^']/, /'[^']/, /''[^']/)), "'''")),
 
     escape_sequence: (_) => token.immediate(seq("\\", /["'\\/bfnrtu]/)),
-
-    number: (_) => {
-      const sign = optional(choice("-", "+"));
-      const integer = seq(sign, choice("0", seq(/[1-9]/, optional(decimalDigits))));
-      const exponent = seq(choice("e", "E"), sign, decimalDigits);
-
-      return token(
-        choice(
-          seq(choice("0x", "0X"), /[\da-fA-F]+/),
-          seq(integer, ".", optional(decimalDigits), optional(exponent)),
-          seq(".", decimalDigits, optional(exponent)),
-          seq(integer, optional(exponent)),
-          seq(choice("0b", "0B"), /[0-1]+/),
-          seq(choice("0o", "0O"), /[0-7]+/),
-        ),
-      );
-    },
-
-    true: (_) => "true",
-
-    false: (_) => "false",
-
-    null: (_) => "null",
 
     comment: (_) =>
       token(
@@ -68,16 +52,6 @@ module.exports = grammar({
 });
 
 /**
- * Zero or more values, each pair separated by a comma or a line break, with an
- * optional trailing separator.
- *
- * @param {RuleOrLiteral} rule
- */
-function separated(rule) {
-  return optional(seq(rule, repeat(seq(/,|\n/, optional(rule)))));
-}
-
-/**
  * A string between two quotes of the same kind. Content outranks comments so
  * that "#" and "//" stay part of the string.
  *
@@ -86,5 +60,5 @@ function separated(rule) {
  * @param {RegExp} content
  */
 function quoted($, quote, content) {
-  return seq(quote, repeat(choice(token.immediate(prec(1, content)), $.escape_sequence)), quote);
+  return seq(quote, repeat(choice(token.immediate(prec(1, content)), $.escape_sequence)), token.immediate(quote));
 }

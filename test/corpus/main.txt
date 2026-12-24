@@ -194,3 +194,158 @@ Block comments
 (document
   (comment)
   (array (number) (comment) (comment) (number)))
+
+======================
+Unquoted keys
+======================
+
+{
+  port: 8080
+  a.b-c$: true
+  /tmp: null
+  12: false
+}
+
+---
+
+(document (object (pair (unquoted_key) (number)) (pair (unquoted_key) (true)) (pair (unquoted_key) (null)) (pair (unquoted_key) (false))))
+
+======================
+Quoteless strings keep punctuation and comment markers
+======================
+
+{
+  motd: welcome, friend } ] # still text // too
+  path: /usr/local/bin
+  face: # a comment, not the value
+    ;-)
+}
+
+---
+
+(document (object (pair (unquoted_key) (string (quoteless_string))) (pair (unquoted_key) (string (quoteless_string))) (pair (unquoted_key) (comment) (string (quoteless_string)))))
+
+======================
+Numbers and literals end before a comma, bracket or comment
+======================
+
+[1, -2.5e+3, 0# c
+  true// c
+  null /* c */, false]
+
+---
+
+(document (array (number) (number) (number) (comment) (true) (comment) (null) (comment) (false)))
+
+======================
+Text that only begins like a number or literal
+======================
+
+[
+  5 times
+  007
+  +1
+  .5
+  1.2.3
+  truely
+  nul
+  true story
+  -
+  1 / 2
+]
+
+---
+
+(document (array (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string)) (string (quoteless_string))))
+
+======================
+Optional commas between members on one line
+======================
+
+{a: 1, b: "x" c: [] d: {} e: 2}
+
+---
+
+(document (object (pair (unquoted_key) (number)) (pair (unquoted_key) (string (quoted_string))) (pair (unquoted_key) (array)) (pair (unquoted_key) (object)) (pair (unquoted_key) (number))))
+
+======================
+Root object without braces
+======================
+
+# settings
+name: a tree
+"quoted": 1,
+list:
+[
+  x
+]
+spaced
+  : '''
+  text
+  '''
+
+---
+
+(document (comment) (object (pair (unquoted_key) (string (quoteless_string))) (pair (string (quoted_string)) (number)) (pair (unquoted_key) (array (string (quoteless_string)))) (pair (unquoted_key) (string (multiline_string)))))
+
+======================
+Root object without braces starting with a quoted key
+======================
+
+"a": b
+
+---
+
+(document (object (pair (string (quoted_string)) (string (quoteless_string)))))
+
+======================
+Lone quoteless string at the root
+======================
+
+just some words: here
+
+---
+
+(document (string (quoteless_string)))
+
+======================
+Lone number at the root
+======================
+
+42 // answer
+
+---
+
+(document (number) (comment))
+
+======================
+Lone literal at the root directly before a comment
+======================
+
+true// done
+
+---
+
+(document (true) (comment))
+
+======================
+Key that looks like a number before a comment marker
+======================
+
+1//2: x
+
+---
+
+(document (object (pair (unquoted_key) (string (quoteless_string)))))
+
+======================
+Line break inside a quoted string
+:error
+======================
+
+["a
+"]
+
+---
+
+

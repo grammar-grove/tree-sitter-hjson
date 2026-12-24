@@ -8,4 +8,12 @@
   (_)
   "}" @escape)
 
+(number) @number
+
+[
+  (true)
+  (false)
+  (null)
+] @constant.builtin
+
 (comment) @comment

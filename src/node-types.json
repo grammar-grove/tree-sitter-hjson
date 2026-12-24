@@ -102,11 +102,11 @@
         "required": true,
         "types": [
           {
-            "type": "number",
+            "type": "string",
             "named": true
           },
           {
-            "type": "string",
+            "type": "unquoted_key",
             "named": true
           }
         ]
@@ -177,6 +177,10 @@
         {
           "type": "quoted_string",
           "named": true
+        },
+        {
+          "type": "quoteless_string",
+          "named": true
         }
       ]
     }
@@ -187,6 +191,10 @@
   },
   {
     "type": "'",
+    "named": false
+  },
+  {
+    "type": ",",
     "named": false
   },
   {
@@ -227,7 +235,15 @@
     "named": true
   },
   {
+    "type": "quoteless_string",
+    "named": true
+  },
+  {
     "type": "true",
+    "named": true
+  },
+  {
+    "type": "unquoted_key",
     "named": true
   },
   {
