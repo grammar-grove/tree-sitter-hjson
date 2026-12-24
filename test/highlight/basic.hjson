@@ -1,0 +1,7 @@
+# settings
+# <- comment
+{
+  "name": "value"
+# ^ keyword
+#         ^ string
+}

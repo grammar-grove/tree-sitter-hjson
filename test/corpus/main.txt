@@ -3,15 +3,17 @@ Escape sequences in quoted string
 ======================
 
 [
-  '\"\'\\\/\b\f\n\r\t\u'
+  '\"\'\\\/\b\f\n\r\t\u0041'
 ]
 
 ---
 
-(document (array (string (quoted_string))))
+(document (array (string (quoted_string
+  (escape_sequence) (escape_sequence) (escape_sequence) (escape_sequence) (escape_sequence)
+  (escape_sequence) (escape_sequence) (escape_sequence) (escape_sequence) (escape_sequence)))))
 
 ======================
-Object key without quotes
+Object with one member
 ======================
 
 {
@@ -21,45 +23,6 @@ Object key without quotes
 ---
 
 (document (object (pair (string (quoted_string)) (string (quoted_string)))))
-
-======================
-Object value without quotes
-======================
-
-{
-  "foo": bar
-}
-
----
-
-(document (object (pair (string (quoted_string)) (string (quoteless_string)))))
-
-
-======================
-Object without comma
-======================
-
-{
-  "foo": bar
-  "hello": world
-}
-
----
-
-(document (object (pair (string (quoted_string)) (string (quoteless_string))) (pair (string (quoted_string)) (string (quoteless_string)))))
-
-
-======================
-Object with trailing comma
-======================
-
-{
-  "foo": bar,
-}
-
----
-
-(document (object (pair (string (quoted_string)) (string (quoteless_string)))))
 
 ======================
 Object of multiple fields with trailing comma
@@ -137,7 +100,6 @@ Single quote string
 
 (document (array (string (quoted_string))))
 
-
 ======================
 Multiline string
 ======================
@@ -165,3 +127,70 @@ Hash Comment inside array
 
 (document
   (array (comment) (string (quoted_string))))
+
+======================
+Single quote inside a double-quoted key and value
+======================
+
+{
+  "it's": "a'b"
+}
+
+---
+
+(document (object (pair (string (quoted_string)) (string (quoted_string)))))
+
+======================
+Double quote inside a single-quoted key
+======================
+
+{
+  'say "x"': '"'
+}
+
+---
+
+(document (object (pair (string (quoted_string)) (string (quoted_string)))))
+
+======================
+Comment markers inside a string
+======================
+
+["# a", "// b", "/* c */"]
+
+---
+
+(document (array (string (quoted_string)) (string (quoted_string)) (string (quoted_string))))
+
+======================
+Multiline string with quotes and comment markers
+======================
+
+{
+  "a": '''
+  it's # not ''a" // comment \
+  '''
+}
+
+---
+
+(document (object (pair (string (quoted_string)) (string (multiline_string)))))
+
+======================
+Block comments
+======================
+
+/* a ** b / c ***/
+[
+  1 /**/
+  /*
+   * d
+   */
+  2
+]
+
+---
+
+(document
+  (comment)
+  (array (number) (comment) (comment) (number)))

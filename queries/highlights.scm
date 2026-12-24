@@ -1,7 +1,7 @@
+(string) @string
+
 (pair
   key: (_) @keyword)
-
-(string) @string
 
 (object
   "{" @escape

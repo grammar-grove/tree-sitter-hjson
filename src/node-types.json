@@ -1,39 +1,5 @@
 [
   {
-    "type": "_value",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "array",
-        "named": true
-      },
-      {
-        "type": "false",
-        "named": true
-      },
-      {
-        "type": "null",
-        "named": true
-      },
-      {
-        "type": "number",
-        "named": true
-      },
-      {
-        "type": "object",
-        "named": true
-      },
-      {
-        "type": "string",
-        "named": true
-      },
-      {
-        "type": "true",
-        "named": true
-      }
-    ]
-  },
-  {
     "type": "array",
     "named": true,
     "fields": {},
@@ -42,7 +8,31 @@
       "required": false,
       "types": [
         {
-          "type": "_value",
+          "type": "array",
+          "named": true
+        },
+        {
+          "type": "false",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "object",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "true",
           "named": true
         }
       ]
@@ -51,22 +41,42 @@
   {
     "type": "document",
     "named": true,
+    "root": true,
     "fields": {},
     "children": {
       "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "_value",
+          "type": "array",
+          "named": true
+        },
+        {
+          "type": "false",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "object",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "true",
           "named": true
         }
       ]
     }
-  },
-  {
-    "type": "multiline_string",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "object",
@@ -106,7 +116,31 @@
         "required": true,
         "types": [
           {
-            "type": "_value",
+            "type": "array",
+            "named": true
+          },
+          {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "null",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "object",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "true",
             "named": true
           }
         ]
@@ -156,10 +190,6 @@
     "named": false
   },
   {
-    "type": "'''",
-    "named": false
-  },
-  {
     "type": ":",
     "named": false
   },
@@ -173,7 +203,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "escape_sequence",
@@ -181,6 +212,10 @@
   },
   {
     "type": "false",
+    "named": true
+  },
+  {
+    "type": "multiline_string",
     "named": true
   },
   {
